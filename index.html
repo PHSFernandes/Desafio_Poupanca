@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Poupança" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <title>Desafio Poupança • 1 a 300</title>
+  <style>
+    /* Variáveis de tema (claro e escuro automático) */
+    :root {
+      --bg: #F2F2F7;
+      --header-bg: rgba(242, 242, 247, 0.88);
+      --card: #FFFFFF;
+      --card-muted: #F7F7FA;
+      --text: #111827;
+      --text-muted: #6B7280;
+      --border: #E5E5EA;
+      --pill-bg: #E5E5EA;
+      --pill-active-bg: #FFFFFF;
+      --blue: #2563EB;
+      --blue-border: #1D4ED8;
+      --purple: #9333EA;
+      --purple-border: #7E22CE;
+      --green: #16A34A;
+      --green-soft: #ECFDF5;
+      --green-border: #A7F3D0;
+      --red: #EF4444;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --header-bg: rgba(0, 0, 0, 0.86);
+        --card: #1C1C1E;
+        --card-muted: #2C2C2E;
+        --text: #F9FAFB;
+        --text-muted: #9CA3AF;
+        --border: #2C2C2E;
+        --pill-bg: #2C2C2E;
+        --pill-active-bg: #3A3A3C;
+        --green: #22C55E;
+        --green-soft: rgba(34, 197, 94, 0.14);
+        --green-border: rgba(34, 197, 94, 0.35);
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    /* Reset base */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Cabeçalho fixo */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(var(--sat) + 10px) 14px 12px 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin: 3px 0 0 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .currency-group {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 2px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .currency-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 7px;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .currency-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pill-bg);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Cartão de resumo */
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .label-xs {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .total-value {
+      margin: 2px 0 0 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .remaining-box {
+      text-align: right;
+    }
+
+    .remaining-label {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .remaining-value {
+      margin: 2px 0 0 0;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--card-muted);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22C55E, #16A34A);
+      transition: width 0.25s ease-out;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-pct {
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .subtotals {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sub-pill.user-a {
+      color: var(--blue);
+    }
+
+    .sub-pill.user-b {
+      color: var(--purple);
+    }
+
+    .dot-a, .dot-b {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-a { background: var(--blue); }
+    .dot-b { background: var(--purple); }
+
+    /* Conteúdo principal */
+    .main {
+      padding: 12px 14px calc(var(--sab) + 28px) 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Barra de seleção de utilizador */
+    .user-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .user-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .edit-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-btn:active {
+      transform: scale(0.92);
+    }
+
+    .user-toggle {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .user-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .user-btn:active {
+      transform: scale(0.95);
+    }
+
+    .user-btn.active-a {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.35);
+    }
+
+    .user-btn.active-b {
+      background: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(147, 51, 234, 0.35);
+    }
+
+    /* Acordeão de metas */
+    .accordion {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .accordion-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 10px;
+    }
+
+    .accordion-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accordion-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .accordion-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .accordion-sub {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .chevron.open {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .accordion-body.open {
+      display: block;
+    }
+
+    .milestone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .milestone-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .milestone-row.complete {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .milestone-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .milestone-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .milestone-row.complete .milestone-badge {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .milestone-name {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .milestone-detail {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-right {
+      text-align: right;
+    }
+
+    .milestone-amount {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-row.complete .milestone-amount {
+      color: var(--green);
+    }
+
+    .milestone-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Pesquisa rápida */
+    .quick-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .quick-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .quick-input:focus {
+      border-color: var(--blue);
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 16px;
+      border-radius: 12px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Filtros */
+    .status-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 3px;
+    }
+
+    .status-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .range-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .range-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .range-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .range-pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Grelha 5 colunas */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .num-btn {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .num-btn:active {
+      transform: scale(0.91);
+    }
+
+    .num-btn.owner-a {
+      background: var(--blue);
+      border-color: var(--blue-border);
+      color: #FFFFFF;
+    }
+
+    .num-btn.owner-b {
+      background: var(--purple);
+      border-color: var(--purple-border);
+      color: #FFFFFF;
+    }
+
+    .num-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .empty-state {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    .jump-highlight {
+      animation: pulseRing 0.9s ease-out 2;
+      z-index: 5;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      padding-bottom: calc(var(--sab) + 16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .menu-list {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active {
+      background: var(--card-muted);
+    }
+
+    .danger-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 14px;
+    }
+
+    .danger-btn:active {
+      opacity: 0.8;
+    }
+
+    .field-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--blue);
+    }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 310px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .confirm-body {
+      padding: 18px 16px;
+    }
+
+    .confirm-body h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .confirm-body p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+
+    .confirm-actions button {
+      border: none;
+      background: transparent;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .confirm-actions button:first-child {
+      border-right: 1px solid var(--border);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .confirm-actions button:last-child {
+      color: var(--red);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--sab) + 20px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 80;
+      background: rgba(17, 24, 39, 0.94);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .toast {
+        background: rgba(249, 250, 251, 0.96);
+        color: #111827;
+      }
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho fixo com totais -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <h1 class="title">Desafio Poupança</h1>
+          <p class="subtitle">
+            <span class="status-dot"></span>
+            <span>Guardado neste dispositivo</span>
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <div class="currency-group" role="group" aria-label="Moeda">
+            <button type="button" class="currency-btn" data-currency="€">€</button>
+            <button type="button" class="currency-btn" data-currency="R$">R$</button>
+            <button type="button" class="currency-btn" data-currency="$">$</button>
+          </div>
+          <button type="button" id="open-menu-btn" class="icon-btn" aria-label="Opções">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2.2"></circle>
+              <circle cx="12" cy="12" r="2.2"></circle>
+              <circle cx="12" cy="19" r="2.2"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-row">
+          <div>
+            <p class="label-xs">Total acumulado</p>
+            <p id="total-saved" class="total-value">€ 0</p>
+          </div>
+          <div class="remaining-box">
+            <p id="remaining-label" class="remaining-label">Falta para € 45.150</p>
+            <p id="total-remaining" class="remaining-value">€ 45.150</p>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+
+        <div class="progress-meta">
+          <span id="count-summary">0 / 300 marcados</span>
+          <span id="percent-summary" class="progress-pct">0%</span>
+        </div>
+
+        <div class="subtotals">
+          <span class="sub-pill user-a">
+            <span class="dot-a"></span>
+            <span id="user-a-stat">PH: € 0</span>
+          </span>
+          <span style="color: var(--text-muted);">•</span>
+          <span class="sub-pill user-b">
+            <span class="dot-b"></span>
+            <span id="user-b-stat">Babi: € 0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main class="main container">
+
+    <!-- Seletor de utilizador + editar nomes -->
+    <section class="user-bar">
+      <div class="user-bar-left">
+        <span>A marcar como:</span>
+        <button type="button" id="edit-names-btn" class="edit-btn" aria-label="Editar nomes" title="Editar nomes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="user-toggle" role="group" aria-label="Selecionar utilizador">
+        <button type="button" id="select-user-a" class="user-btn active-a">PH</button>
+        <button type="button" id="select-user-b" class="user-btn">Babi</button>
+      </div>
+    </section>
+
+    <!-- Metas cumulativas expansíveis -->
+    <section class="accordion">
+      <button type="button" id="toggle-milestones-btn" class="accordion-header">
+        <div class="accordion-title-wrap">
+          <div class="accordion-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="M7 16v-4"></path>
+              <path d="M12 16V8"></path>
+              <path d="M17 16v-6"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="accordion-title">Metas cumulativas da tabela</p>
+            <p class="accordion-sub">Toque para ver os marcos de 10 a 300</p>
+          </div>
+        </div>
+        <svg id="milestones-chevron" class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div id="milestones-panel" class="accordion-body">
+        <div id="milestones-list"></div>
+      </div>
+    </section>
+
+    <!-- Pesquisa rápida -->
+    <form id="quick-form" class="quick-form">
+      <input id="quick-input" class="quick-input" type="number" inputmode="numeric" min="1" max="300" placeholder="Ir para ou marcar nº (1–300)..." />
+      <button type="submit" class="primary-btn">Marcar</button>
+    </form>
+
+    <!-- Filtros de estado -->
+    <div class="status-tabs" role="tablist" aria-label="Filtrar estado">
+      <button type="button" class="status-btn active" data-status="all">Todos</button>
+      <button type="button" class="status-btn" data-status="pending">Pendentes</button>
+      <button type="button" class="status-btn" data-status="done">Marcados</button>
+    </div>
+
+    <!-- Filtros de intervalo -->
+    <div id="range-strip" class="range-strip"></div>
+
+    <!-- Grelha de números -->
+    <div id="empty-state" class="empty-state">Nenhum valor encontrado para este filtro.</div>
+    <div id="numbers-grid" class="grid"></div>
+  </main>
+
+  <!-- Modal de Opções -->
+  <div id="menu-modal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3 class="sheet-title">Opções</h3>
+        <button type="button" id="close-menu-btn" class="icon-btn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="menu-list">
+        <button type="button" id="menu-edit-names-btn" class="menu-item">
+          <span>Editar nomes (PH / Babi)</span>
+          <span>›</span>
+        </button>
+        <button type="button" id="copy-summary-btn" class="menu-item">
+          <span>Copiar resumo para WhatsApp</span>
+          <span>›</span>
+        </button>
+        <button type="button" id="export-json-btn" class="menu-item">
+          <span>Exportar backup (.json)</span>
+          <span>›</span>
+        </button>
+        <label for="import-json-input" class="menu-item">
+          <span>Importar backup (.json)</span>
+          <span>›</span>
+        </label>
+        <input id="import-json-input" class="hidden-input" type="file" accept="application/json,.json" />
+      </div>
+      <button type="button" id="request-clear-btn" class="danger-btn">Limpar tudo</button>
+    </div>
+  </div>
+
+  <!-- Modal Editar Nomes -->
+  <div id="names-modal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3 class="sheet-title">Editar nomes</h3>
+        <button type="button" id="close-names-btn" class="icon-btn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label for="name-a-input" style="color: var(--blue);">Pessoa 1 (Azul)</label>
+          <input id="name-a-input" type="text" maxlength="16" placeholder="PH" />
+        </div>
+        <div class="field">
+          <label for="name-b-input" style="color: var(--purple);">Pessoa 2 (Roxo)</label>
+          <input id="name-b-input" type="text" maxlength="16" placeholder="Babi" />
+        </div>
+        <button type="button" id="save-names-btn" class="primary-btn" style="padding: 12px;">Guardar nomes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Limpeza -->
+  <div id="confirm-modal" class="modal-backdrop center">
+    <div class="confirm-box">
+      <div class="confirm-body">
+        <h3>Limpar todo o progresso?</h3>
+        <p>Todos os valores marcados serão apagados deste dispositivo. Esta ação não pode ser desfeita.</p>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" id="cancel-clear-btn">Cancelar</button>
+        <button type="button" id="confirm-clear-btn">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var MAX_NUM = 300;
+      var GOAL_TOTAL = 45150;
+      var STORAGE_KEY = 'desafio_poupanca_offline_v1';
+
+      var MILESTONES = [
+        { max: 10, start: 1, cumulative: 55 },
+        { max: 20, start: 11, cumulative: 210 },
+        { max: 30, start: 21, cumulative: 465 },
+        { max: 40, start: 31, cumulative: 820 },
+        { max: 50, start: 41, cumulative: 1275 },
+        { max: 60, start: 51, cumulative: 1830 },
+        { max: 70, start: 61, cumulative: 2485 },
+        { max: 80, start: 71, cumulative: 3240 },
+        { max: 90, start: 81, cumulative: 4095 },
+        { max: 100, start: 91, cumulative: 5050 },
+        { max: 150, start: 101, cumulative: 11325 },
+        { max: 200, start: 151, cumulative: 20100 },
+        { max: 250, start: 201, cumulative: 31375 },
+        { max: 300, start: 251, cumulative: 45150 }
+      ];
+
+      var RANGES = [
+        { id: 'all', label: 'Todos', min: 1, max: 300 },
+        { id: '1-50', label: '1–50', min: 1, max: 50 },
+        { id: '51-100', label: '51–100', min: 51, max: 100 },
+        { id: '101-150', label: '101–150', min: 101, max: 150 },
+        { id: '151-200', label: '151–200', min: 151, max: 200 },
+        { id: '201-250', label: '201–250', min: 201, max: 250 },
+        { id: '251-300', label: '251–300', min: 251, max: 300 }
+      ];
+
+      var state = {
+        marks: {},
+        currency: '€',
+        currentWho: 'A',
+        names: { A: 'PH', B: 'Babi' },
+        statusFilter: 'all',
+        rangeId: 'all'
+      };
+
+      var toastTimer = null;
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function formatNumber(n) {
+        return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatMoney(n) {
+        return state.currency + ' ' + formatNumber(n);
+      }
+
+      function showToast(msg) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2200);
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.marks && typeof parsed.marks === 'object') state.marks = parsed.marks;
+            if (parsed.currency === '€' || parsed.currency === 'R$' || parsed.currency === '$') state.currency = parsed.currency;
+            if (parsed.currentWho === 'A' || parsed.currentWho === 'B') state.currentWho = parsed.currentWho;
+            if (parsed.names && typeof parsed.names === 'object') {
+              state.names.A = String(parsed.names.A || 'PH').slice(0, 16);
+              state.names.B = String(parsed.names.B || 'Babi').slice(0, 16);
+            }
+          }
+        } catch (err) {
+          // Ignora erros de acesso ao localStorage
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            marks: state.marks,
+            currency: state.currency,
+            currentWho: state.currentWho,
+            names: state.names
+          }));
+        } catch (err) {
+          // Ignora erros de gravação em iframes restritos
+        }
+      }
+
+      function computeTotals() {
+        var total = 0;
+        var totalA = 0;
+        var totalB = 0;
+        var count = 0;
+        var keys = Object.keys(state.marks);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var n = parseInt(k, 10);
+          var owner = state.marks[k];
+          if (n >= 1 && n <= MAX_NUM && (owner === 'A' || owner === 'B')) {
+            total += n;
+            count++;
+            if (owner === 'A') totalA += n;
+            else totalB += n;
+          }
+        }
+        return { total: total, totalA: totalA, totalB: totalB, count: count };
+      }
+
+      function renderHeader() {
+        var t = computeTotals();
+        var remaining = GOAL_TOTAL - t.total;
+        var pct = Math.min(100, (t.total / GOAL_TOTAL) * 100);
+
+        $('total-saved').textContent = formatMoney(t.total);
+        $('remaining-label').textContent = 'Falta para ' + formatMoney(GOAL_TOTAL);
+        $('total-remaining').textContent = formatMoney(remaining);
+        $('progress-bar').style.width = pct.toFixed(2) + '%';
+        $('count-summary').textContent = t.count + ' / ' + MAX_NUM + ' marcados';
+        $('percent-summary').textContent = pct.toFixed(pct > 0 && pct < 1 ? 1 : 0) + '%';
+        $('user-a-stat').textContent = state.names.A + ': ' + formatMoney(t.totalA);
+        $('user-b-stat').textContent = state.names.B + ': ' + formatMoney(t.totalB);
+      }
+
+      function renderCurrencyButtons() {
+        var btns = document.querySelectorAll('.currency-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-currency') === state.currency);
+        }
+      }
+
+      function renderUserButtons() {
+        var btnA = $('select-user-a');
+        var btnB = $('select-user-b');
+        btnA.textContent = state.names.A;
+        btnB.textContent = state.names.B;
+        btnA.className = 'user-btn' + (state.currentWho === 'A' ? ' active-a' : '');
+        btnB.className = 'user-btn' + (state.currentWho === 'B' ? ' active-b' : '');
+      }
+
+      function renderStatusButtons() {
+        var btns = document.querySelectorAll('.status-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-status') === state.statusFilter);
+        }
+      }
+
+      function renderRangePills() {
+        var strip = $('range-strip');
+        strip.innerHTML = '';
+        for (var i = 0; i < RANGES.length; i++) {
+          (function (range) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'range-pill' + (state.rangeId === range.id ? ' active' : '');
+            btn.textContent = range.label;
+            btn.addEventListener('click', function () {
+              state.rangeId = range.id;
+              renderRangePills();
+              renderGrid();
+            });
+            strip.appendChild(btn);
+          })(RANGES[i]);
+        }
+      }
+
+      function renderMilestones() {
+        var list = $('milestones-list');
+        list.innerHTML = '';
+        for (var i = 0; i < MILESTONES.length; i++) {
+          var m = MILESTONES[i];
+          var totalInRange = m.max - m.start + 1;
+          var doneInRange = 0;
+          for (var n = m.start; n <= m.max; n++) {
+            if (state.marks[n]) doneInRange++;
+          }
+          var complete = doneInRange === totalInRange;
+          var pct = Math.round((doneInRange / totalInRange) * 100);
+
+          var row = document.createElement('div');
+          row.className = 'milestone-row' + (complete ? ' complete' : '');
+
+          var left = document.createElement('div');
+          left.className = 'milestone-left';
+
+          var badge = document.createElement('div');
+          badge.className = 'milestone-badge';
+          badge.textContent = complete ? '✓' : String(m.max);
+
+          var info = document.createElement('div');
+          var name = document.createElement('div');
+          name.className = 'milestone-name';
+          name.textContent = 'Até ' + m.max + ' (' + m.start + '–' + m.max + ')';
+
+          var detail = document.createElement('div');
+          detail.className = 'milestone-detail';
+          detail.textContent = doneInRange + '/' + totalInRange + ' concluídos • ' + pct + '%';
+
+          info.appendChild(name);
+          info.appendChild(detail);
+          left.appendChild(badge);
+          left.appendChild(info);
+
+          var right = document.createElement('div');
+          right.className = 'milestone-right';
+
+          var amount = document.createElement('div');
+          amount.className = 'milestone-amount';
+          amount.textContent = formatMoney(m.cumulative);
+
+          var sub = document.createElement('div');
+          sub.className = 'milestone-sub';
+          sub.textContent = 'acumulado';
+
+          right.appendChild(amount);
+          right.appendChild(sub);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        }
+      }
+
+      function applyTileAppearance(btn, n, owner) {
+        btn.className = 'num-btn' + (owner === 'A' ? ' owner-a' : (owner === 'B' ? ' owner-b' : ''));
+        btn.setAttribute('aria-pressed', owner ? 'true' : 'false');
+        btn.textContent = String(n);
+        if (owner) {
+          var badge = document.createElement('span');
+          badge.className = 'num-badge';
+          var label = owner === 'B' ? state.names.B : state.names.A;
+          badge.textContent = (label.charAt(0) || '?').toUpperCase();
+          btn.appendChild(badge);
+        }
+      }
+
+      function getActiveRange() {
+        for (var i = 0; i < RANGES.length; i++) {
+          if (RANGES[i].id === state.rangeId) return RANGES[i];
+        }
+        return RANGES[0];
+      }
+
+      function renderGrid() {
+        var range = getActiveRange();
+        var grid = $('numbers-grid');
+        grid.innerHTML = '';
+        var visible = 0;
+        var frag = document.createDocumentFragment();
+
+        for (var n = range.min; n <= range.max; n++) {
+          var owner = state.marks[n] || null;
+          if (state.statusFilter === 'pending' && owner) continue;
+          if (state.statusFilter === 'done' && !owner) continue;
+
+          visible++;
+          (function (num, currentOwner) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'num-btn-' + num;
+            applyTileAppearance(btn, num, currentOwner);
+            btn.addEventListener('click', function () {
+              toggleNumber(num, btn);
+            });
+            frag.appendChild(btn);
+          })(n, owner);
+        }
+
+        grid.appendChild(frag);
+        $('empty-state').classList.toggle('show', visible === 0);
+      }
+
+      function toggleNumber(n, btn) {
+        if (state.marks[n]) {
+          delete state.marks[n];
+        } else {
+          state.marks[n] = state.currentWho;
+        }
+        var nextOwner = state.marks[n] || null;
+        saveState();
+
+        var hiddenByFilter = (state.statusFilter === 'pending' && nextOwner) || (state.statusFilter === 'done' && !nextOwner);
+        if (btn && !hiddenByFilter) {
+          applyTileAppearance(btn, n, nextOwner);
+        } else {
+          renderGrid();
+        }
+        renderHeader();
+        renderMilestones();
+      }
+
+      function renderAll() {
+        renderCurrencyButtons();
+        renderUserButtons();
+        renderStatusButtons();
+        renderRangePills();
+        renderHeader();
+        renderMilestones();
+        renderGrid();
+      }
+
+      function openModal(id) {
+        $(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        $(id).classList.remove('open');
+      }
+
+      // Eventos: moeda
+      var currencyBtns = document.querySelectorAll('.currency-btn');
+      for (var c = 0; c < currencyBtns.length; c++) {
+        currencyBtns[c].addEventListener('click', function () {
+          state.currency = this.getAttribute('data-currency');
+          saveState();
+          renderCurrencyButtons();
+          renderHeader();
+          renderMilestones();
+        });
+      }
+
+      // Eventos: utilizador ativo
+      $('select-user-a').addEventListener('click', function () {
+        state.currentWho = 'A';
+        saveState();
+        renderUserButtons();
+      });
+      $('select-user-b').addEventListener('click', function () {
+        state.currentWho = 'B';
+        saveState();
+        renderUserButtons();
+      });
+
+      // Eventos: acordeão de metas
+      $('toggle-milestones-btn').addEventListener('click', function () {
+        var panel = $('milestones-panel');
+        var chevron = $('milestones-chevron');
+        var isOpen = panel.classList.toggle('open');
+        chevron.classList.toggle('open', isOpen);
+      });
+
+      // Eventos: filtros de estado
+      var statusBtns = document.querySelectorAll('.status-btn');
+      for (var s = 0; s < statusBtns.length; s++) {
+        statusBtns[s].addEventListener('click', function () {
+          state.statusFilter = this.getAttribute('data-status');
+          renderStatusButtons();
+          renderGrid();
+        });
+      }
+
+      // Eventos: pesquisa rápida
+      $('quick-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = $('quick-input');
+        var val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 1 || val > MAX_NUM) {
+          showToast('Introduza um número entre 1 e 300.');
+          return;
+        }
+        state.rangeId = 'all';
+        state.statusFilter = 'all';
+        if (!state.marks[val]) {
+          state.marks[val] = state.currentWho;
+          saveState();
+          showToast('Valor ' + val + ' marcado por ' + state.names[state.currentWho] + '!');
+        } else {
+          var ownerName = state.marks[val] === 'B' ? state.names.B : state.names.A;
+          showToast('O valor ' + val + ' já está marcado por ' + ownerName + '.');
+        }
+        renderAll();
+        input.value = '';
+        input.blur();
+
+        var target = $('num-btn-' + val);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('jump-highlight');
+          setTimeout(function () {
+            target.classList.remove('jump-highlight');
+          }, 1900);
+        }
+      });
+
+      // Eventos: modal de opções
+      $('open-menu-btn').addEventListener('click', function () { openModal('menu-modal'); });
+      $('close-menu-btn').addEventListener('click', function () { closeModal('menu-modal'); });
+      $('menu-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal('menu-modal');
+      });
+
+      // Eventos: modal de editar nomes
+      function openNamesEditor() {
+        closeModal('menu-modal');
+        $('name-a-input').value = state.names.A;
+        $('name-b-input').value = state.names.B;
+        openModal('names-modal');
+      }
+      $('edit-names-btn').addEventListener('click', openNamesEditor);
+      $('menu-edit-names-btn').addEventListener('click', openNamesEditor);
+      $('close-names-btn').addEventListener('click', function () { closeModal('names-modal'); });
+      $('names-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal('names-modal');
+      });
+      $('save-names-btn').addEventListener('click', function () {
+        var newA = ($('name-a-input').value || '').trim() || 'PH';
+        var newB = ($('name-b-input').value || '').trim() || 'Babi';
+        state.names.A = newA.slice(0, 16);
+        state.names.B = newB.slice(0, 16);
+        saveState();
+        renderAll();
+        closeModal('names-modal');
+        showToast('Nomes atualizados!');
+      });
+
+      // Eventos: copiar resumo
+      $('copy-summary-btn').addEventListener('click', function () {
+        var t = computeTotals();
+        var remaining = GOAL_TOTAL - t.total;
+        var pct = ((t.total / GOAL_TOTAL) * 100).toFixed(1);
+        var text = 'Desafio Poupança (1 a 300)\n'
+          + 'Total acumulado: ' + formatMoney(t.total) + '\n'
+          + '• ' + state.names.A + ': ' + formatMoney(t.totalA) + '\n'
+          + '• ' + state.names.B + ': ' + formatMoney(t.totalB) + '\n'
+          + 'Falta para ' + formatMoney(GOAL_TOTAL) + ': ' + formatMoney(remaining) + '\n'
+          + 'Progresso: ' + t.count + ' / ' + MAX_NUM + ' (' + pct + '%)';
+
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumo copiado!');
+        } catch (err) {
+          showToast('Não foi possível copiar.');
+        }
+        document.body.removeChild(ta);
+        closeModal('menu-modal');
+      });
+
+      // Eventos: exportar JSON
+      $('export-json-btn').addEventListener('click', function () {
+        var payload = {
+          app: 'Desafio Poupança',
+          currency: state.currency,
+          names: state.names,
+          marks: state.marks,
+          exportedAt: new Date().toISOString()
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'desafio-poupanca-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        closeModal('menu-modal');
+        showToast('Backup exportado!');
+      });
+
+      // Eventos: importar JSON
+      $('import-json-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result));
+            var nextMarks = {};
+            var source = data.marks || data.marksMap;
+            if (source && typeof source === 'object') {
+              var ks = Object.keys(source);
+              for (var i = 0; i < ks.length; i++) {
+                var n = parseInt(ks[i], 10);
+                if (n >= 1 && n <= MAX_NUM) {
+                  nextMarks[n] = source[ks[i]] === 'B' ? 'B' : 'A';
+                }
+              }
+            } else if (Array.isArray(data.marked)) {
+              for (var j = 0; j < data.marked.length; j++) {
+                var num = parseInt(data.marked[j], 10);
+                if (num >= 1 && num <= MAX_NUM) nextMarks[num] = 'A';
+              }
+            } else {
+              throw new Error('Formato inválido');
+            }
+            state.marks = nextMarks;
+            if (data.currency === '€' || data.currency === 'R$' || data.currency === '$') {
+              state.currency = data.currency;
+            }
+            if (data.names && typeof data.names === 'object') {
+              state.names.A = String(data.names.A || 'PH').slice(0, 16);
+              state.names.B = String(data.names.B || 'Babi').slice(0, 16);
+            }
+            saveState();
+            renderAll();
+            closeModal('menu-modal');
+            showToast('Backup importado!');
+          } catch (err) {
+            showToast('Ficheiro inválido.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Eventos: limpar tudo
+      $('request-clear-btn').addEventListener('click', function () {
+        closeModal('menu-modal');
+        openModal('confirm-modal');
+      });
+      $('cancel-clear-btn').addEventListener('click', function () {
+        closeModal('confirm-modal');
+      });
+      $('confirm-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal('confirm-modal');
+      });
+      $('confirm-clear-btn').addEventListener('click', function () {
+        state.marks = {};
+        saveState();
+        renderAll();
+        closeModal('confirm-modal');
+        showToast('Progresso limpo!');
+      });
+
+      // Inicialização
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
